@@ -35,9 +35,9 @@ class SoftwareInfo(Enum):
         return cls.render().fetch_version_stats()
 
 
-SoftwareBase: type = make_dataclass(  # Renders
-    "SoftwareBase",
-    [
+SoftwareBase: type = make_dataclass(  # Renders Enum keys as object variables
+    cls_name="SoftwareBase",
+    fields=[
         (member.name.lower(), str | int, member.value)
         for member in SoftwareInfo
     ],
@@ -46,7 +46,7 @@ SoftwareBase: type = make_dataclass(  # Renders
 
 
 @dataclass(init=False)
-class SoftwareRenderer(SoftwareBase):
+class SoftwareRenderer(SoftwareBase):  # ty: ignore[unsupported-base]
     """Represents a software container with versioning information."""
 
     def fetch_version_stats(self) -> str:
