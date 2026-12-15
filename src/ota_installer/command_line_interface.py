@@ -7,7 +7,7 @@ from . import application
 from .log_setup import enable_debug_logging
 from .task.task_group.task_group_names import TaskGroupName
 from .task.task_pipeline import CLIArguments
-from .versioning.version_config import SoftwareVersion
+from .versioning.version_config import SoftwareInfo
 
 cli = typer.Typer(help="Manually Install Android Device OTA Firmware")
 
@@ -15,7 +15,7 @@ cli = typer.Typer(help="Manually Install Android Device OTA Firmware")
 def version_callback(value: bool) -> None:
     """Display version information and exit."""
     if value:
-        typer.echo(SoftwareVersion.formatted())  # Customize as needed
+        typer.echo(SoftwareInfo.formatted())  # Customize as needed
         raise typer.Exit()
 
 

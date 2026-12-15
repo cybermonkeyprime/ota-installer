@@ -39,9 +39,7 @@ class ShellCommandExecutor:
     def execute(self) -> Self:
         """Executes the command without returning output."""
         if run(args=self.command, shell=True, check=True).returncode != 0:
-            LogType.ERROR.write_log(
-                f"Command execution failed: {self.command}"
-            )
+            LogType.ERROR.write(f"Command execution failed: {self.command}")
         return self
 
     @Shell.prompt(ShellType.OUTPUT)
@@ -55,7 +53,7 @@ class ShellCommandExecutor:
             else ""
         )
         if not result:
-            LogType.ERROR.write_log(
+            LogType.ERROR.write(
                 f"{output_name} error failed: {self.command}",
             )
         return result

@@ -1,4 +1,4 @@
-from .versioning.version_config import SoftwareVersion
+from .versioning.version_config import SoftwareInfo
 
-version = SoftwareVersion
-__version__ = SoftwareVersion.version()
+version: type[SoftwareInfo] = SoftwareInfo
+__version__: str = version.version()

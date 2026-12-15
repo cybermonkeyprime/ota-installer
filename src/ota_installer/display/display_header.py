@@ -7,11 +7,13 @@ from typing import Self
 
 from rich.control import Control
 
+from ota_installer.style.decorator.figletizer import FontType
+
 from ..log_setup import LogType
 from ..style import decorator
 from ..style.rich_colors import RichColors
 from ..style.style_renderer import SEPARATOR
-from ..versioning.version_config import SoftwareVersion
+from ..versioning.version_config import SoftwareInfo
 
 type DisplayDecorator = Callable[[Callable[[], str]], Callable[[], str]]
 
@@ -21,8 +23,8 @@ class DisplayStepError(Exception):
 
 
 class DisplayType(Enum):
-    VERBOSE = SoftwareVersion.display()
-    CONCISE = SoftwareVersion.formatted()
+    VERBOSE = SoftwareInfo.display()
+    CONCISE = SoftwareInfo.formatted()
 
 
 class DisplayHeader(StrEnum):
@@ -69,10 +71,10 @@ HEADER_DISPLAY_STEPS: Sequence[DisplayStep] = (
     DisplayStep(
         name=DisplayHeader.TITLE,
         renderer=DisplayRenderer(
-            value=f" {SoftwareVersion.TITLE.value}",
+            value=f" {SoftwareInfo.TITLE.value}",
             decorator=decorator.StyledFigletPrinter(
                 style=RichColors.BOLD_GREEN,
-                font="slant",
+                font=FontType.SLANT,
             ),
         ),
     ),

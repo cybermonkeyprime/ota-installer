@@ -7,7 +7,7 @@ from .exception.decorator.abort_decorator import AbortDecorator
 from .style import decorator
 from .style.rich_colors import RichColors
 from .task.task_pipeline import CLIArguments, TaskPipeline
-from .versioning.version_config import SoftwareVersion
+from .versioning.version_config import SoftwareInfo
 
 
 def run() -> None:
@@ -36,8 +36,8 @@ def display_random_exit_message() -> str:
         "You did it, tech wizard!",
         "Mission complete—well done!",
         "Everything's in place.",
-        f"{SoftwareVersion.TITLE.value} says: Great job!",
-        f"{SoftwareVersion.TITLE.value} is complete!",
+        f"{SoftwareInfo.TITLE.value} says: Great job!",
+        f"{SoftwareInfo.TITLE.value} is complete!",
     ]
 
     emoji = choice(["🎉", "✅", "🚀", "✨", "🎯", "💻"])
