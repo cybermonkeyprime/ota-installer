@@ -3,7 +3,12 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Self
 
-from ..directory.directory_pipeline import set_directory_pipeline
+from ota_installer.directory.directory_dispatcher import DirectoryDispatcher
+
+from ..directory.directory_pipeline import (
+    DirectoryPipeline,
+    set_directory_pipeline,
+)
 from ..dispatcher.dispatcher_builder import build_dispatcher
 from ..image.magisk.magisk_image_info import MagiskImagePath
 from ..log_setup import LogType
@@ -23,15 +28,21 @@ class VariableDirector:
         self.magisk_image: str = "place_holder"
 
     def set_base_variables(self) -> Self:
-        self.variables = VariableType.CONTEXT.build(file_path=self.path)
+        self.base_variables = VariableType.CONTEXT.build(file_path=self.path)
         if self.undefined_variables_error():
             LogType.ERROR.raise_error(
-                AttributeError, "Variables are unset or invalid"
+                exception_type=AttributeError,
+                response="Variables are unset or invalid",
             )
         return self
 
     def undefined_variables_error(self) -> bool:
-        return bool(self.variables is None or self.variables == "")
+        is_none: bool = self.base_variables is None
+        is_zero_length_str: bool = (
+            isinstance(self.base_variables, str)
+            and len(self.base_variables) == 0
+        )
+        return is_none or is_zero_length_str
 
     def set_filenames(self):
         self.file_name = VariableType.FILE_NAME.build(
@@ -43,33 +54,35 @@ class VariableDirector:
     def set_directories(self) -> Self:
         from ..image.boot.boot_image_container import BootImageContainer
 
-        self.ota_parent_directory = self.path.parent
-        self.directory = set_directory_pipeline(self.file_name.path.parent)
+        self.ota_parent_directory: Path = self.path.parent
+        self.directory: DirectoryPipeline = set_directory_pipeline(
+            parent_directory=self.file_name.path.parent
+        )
 
-        self.boot_directories = BootImageContainer.create()
-        self.directories = VariableType.DIRECTORY.build(
+        self.boot_directories: BootImageContainer = BootImageContainer.create()
+        self.directories: DirectoryDispatcher = VariableType.DIRECTORY.build(
             magisk=MagiskPathInvocation(
                 local_path=MagiskImagePath.LOCAL_PATH.value,
                 remote_path=MagiskImagePath.REMOTE_PATH.value,
             ),
         )
-        self.image_name = {
+        self.image_name: dict[str, str] = {
             "patched": self.file_paths.magisk_image_name,
         }
         return self
 
     @property
     def file_path(self) -> Path:
-        return self.variables.file_path
+        return self.base_variables.file_path
 
     @property
     def file_parts(self) -> Path:
-        return self.variables.file_parts
+        return self.base_variables.file_parts
 
     def to_context(self) -> tuple:
         from pprint import pprint
 
-        variable_api = tuple(
+        variable_api: tuple[str, ...] = tuple(
             {
                 "files_paths": asdict(self.file_paths),
                 "directory_paths": {
@@ -88,9 +101,7 @@ class VariableDirector:
 
 
 def variable_pipeline(path: Path) -> VariableDirector:
-    from ..variable.variable_director import VariableDirector
-
-    """Create a VariableDirector instance after validating the file path. """
+    """Create a VariableDirector instance after validating the file path."""
     if not is_zip_valid_path(path):
         LogType.CRITICAL.raise_error(FileNotFoundError, f"{path} is not valid")
 
@@ -108,4 +119,4 @@ def is_zip_valid_path(path: Path) -> Path:
     return validate_ota_package(path)
 
 
-# Signed off by Brian Sanford on 20260920
+# Signed off by Brian Sanford on 20261215
