@@ -19,11 +19,8 @@ class SoftwareInfo(Enum):
         }
 
     @classmethod
-    def to_tuple(cls) -> tuple:
-        return tuple(
-            (member.name.lower(), str | int, member.value)
-            for member in SoftwareInfo
-        )
+    def from_info(cls) -> tuple:
+        return _enum_to_fields(cls)
 
     @classmethod
     def render(cls) -> SoftwareRenderer:
@@ -42,11 +39,23 @@ class SoftwareInfo(Enum):
         return cls.render().fetch_version_stats()
 
 
+def _enum_to_fields(
+    enum_cls: type[Enum],
+) -> tuple[tuple[str, type, object], ...]:
+    """
+    Converts enum members into (name, type, default) tuples for make_dataclass.
+    """
+    return tuple(
+        (member.name.lower(), type(member.value), member.value)
+        for member in enum_cls
+    )
+
+
 SoftwareBase: type = (
     # Class that converts SoftwareInfo keys into object variables
     make_dataclass(
         cls_name="SoftwareBase",
-        fields=SoftwareInfo.to_tuple(),
+        fields=SoftwareInfo.from_info(),
         slots=True,
     )
 )

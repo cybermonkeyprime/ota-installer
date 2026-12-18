@@ -1,12 +1,12 @@
 # src/ota_installer/variables/variable_director.py
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
+from enum import Enum
 from pathlib import Path
 from typing import Self
 
 from ota_installer.directory.directory_dispatcher import DirectoryDispatcher
 
 from ..directory.directory_pipeline import (
-    DirectoryPipeline,
     set_directory_pipeline,
 )
 from ..dispatcher.dispatcher_builder import build_dispatcher
@@ -54,21 +54,27 @@ class VariableDirector:
     def set_directories(self) -> Self:
         from ..image.boot.boot_image_container import BootImageContainer
 
-        self.ota_parent_directory: Path = self.path.parent
-        self.directory: DirectoryPipeline = set_directory_pipeline(
-            parent_directory=self.file_name.path.parent
-        )
-
-        self.boot_directories: BootImageContainer = BootImageContainer.create()
-        self.directories: DirectoryDispatcher = VariableType.DIRECTORY.build(
-            magisk=MagiskPathInvocation(
+        class DirectoryType(Enum):
+            OTA_PARENT_DIRECTORY = self.path.parent
+            DIRECTORY = set_directory_pipeline(
+                parent_directory=self.file_name.path.parent
+            )
+            BOOT_DIRECTORIES = BootImageContainer.create()
+            MAGISK = MagiskPathInvocation(
                 local_path=MagiskImagePath.LOCAL_PATH.value,
                 remote_path=MagiskImagePath.REMOTE_PATH.value,
-            ),
+            )
+            IMAGE_NAME = {
+                "patched": self.file_paths.magisk_image_name,
+            }
+
+        for member in DirectoryType:
+            if member is not DirectoryType.MAGISK:
+                setattr(self, member.name.lower(), member.value)
+
+        self.directories: DirectoryDispatcher = VariableType.DIRECTORY.build(
+            magisk=DirectoryType.MAGISK.value
         )
-        self.image_name: dict[str, str] = {
-            "patched": self.file_paths.magisk_image_name,
-        }
         return self
 
     @property
@@ -79,22 +85,6 @@ class VariableDirector:
     def file_parts(self) -> Path:
         return self.base_variables.file_parts
 
-    def to_context(self) -> tuple:
-        from pprint import pprint
-
-        variable_api: tuple[str, ...] = tuple(
-            {
-                "files_paths": asdict(self.file_paths),
-                "directory_paths": {
-                    "parent": self.ota_parent_directory,
-                    "boot_paths": asdict(self.boot_directories),
-                }
-                | asdict(self.directories),
-            }
-        )
-        pprint(variable_api)
-        return variable_api
-
     def get_dispatcher(self, process_type) -> object:
         """Retrieves the dispatcher for the given process type."""
         return build_dispatcher(process_type, self)
@@ -103,7 +93,9 @@ class VariableDirector:
 def variable_pipeline(path: Path) -> VariableDirector:
     """Create a VariableDirector instance after validating the file path."""
     if not is_zip_valid_path(path):
-        LogType.CRITICAL.raise_error(FileNotFoundError, f"{path} is not valid")
+        LogType.CRITICAL.raise_error(
+            exception_type=FileNotFoundError, response=f"{path} is not valid"
+        )
 
     return (
         VariableDirector(path=path)
