@@ -44,7 +44,7 @@ class VariableDirector:
         )
         return is_none or is_zero_length_str
 
-    def set_filenames(self):
+    def set_filenames(self) -> Self:
         self.file_name = VariableType.FILE_NAME.build(
             path=self.file_path, parts=self.file_parts
         )

@@ -2,11 +2,9 @@
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from .variable_invocations import DirectoryNameInvocation, FileNameInvocation
-
-T = TypeVar("T")
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,7 +86,7 @@ class FilePartContainer:
 
 
 @dataclass(frozen=True)
-class VariableRenderer(Generic[T]):
+class VariableRenderer[T]:
     class_type: type[T]
 
     def __call__(self, **arguments: Any) -> T:
