@@ -19,6 +19,13 @@ class SoftwareInfo(Enum):
         }
 
     @classmethod
+    def to_tuple(cls) -> tuple:
+        return tuple(
+            (member.name.lower(), str | int, member.value)
+            for member in SoftwareInfo
+        )
+
+    @classmethod
     def render(cls) -> SoftwareRenderer:
         return SoftwareRenderer(**cls.to_dict())
 
@@ -35,13 +42,13 @@ class SoftwareInfo(Enum):
         return cls.render().fetch_version_stats()
 
 
-SoftwareBase: type = make_dataclass(  # Renders Enum keys as object variables
-    cls_name="SoftwareBase",
-    fields=[
-        (member.name.lower(), str | int, member.value)
-        for member in SoftwareInfo
-    ],
-    slots=True,
+SoftwareBase: type = (
+    # Class that converts SoftwareInfo keys into object variables
+    make_dataclass(
+        cls_name="SoftwareBase",
+        fields=SoftwareInfo.to_tuple(),
+        slots=True,
+    )
 )
 
 
@@ -63,4 +70,4 @@ class SoftwareRenderer(SoftwareBase):  # ty: ignore[unsupported-base]
         return f"{self.title} - {self.fetch_normal_display()}"
 
 
-# Signed off by Brian Sanford on 20260917
+# Signed off by Brian Sanford on 20261214
