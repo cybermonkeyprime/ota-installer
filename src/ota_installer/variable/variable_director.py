@@ -1,20 +1,12 @@
 # src/ota_installer/variables/variable_director.py
 from dataclasses import dataclass, field
-from enum import Enum, StrEnum
+from enum import Enum
 from pathlib import Path
 from typing import Self
 
-from ota_installer.directory.directory_dispatcher import DirectoryDispatcher
-
-from ..directory.directory_pipeline import (
-    set_directory_pipeline,
-)
+from ..directory.directory_pipeline import set_directory_pipeline
 from ..dispatcher.dispatcher_builder import build_dispatcher
-from ..image.magisk.magisk_image_info import MagiskImagePath
 from ..log_setup import LogType
-from .variable_invocations import (
-    MagiskPathInvocation,
-)
 from .variable_renderers import VariableType
 
 
@@ -53,26 +45,16 @@ class VariableDirector:
 
     def set_directories(self) -> Self:
         from ..image.boot.boot_image_container import BootImageContainer
-
-        class MagiskDirectory(Enum):
-            LOCAL = MagiskImagePath.LOCAL_PATH.value
-            REMOTE = MagiskImagePath.REMOTE_PATH.value
-
-            @classmethod
-            def build_invocation(cls):
-                return VariableType.DIRECTORY.build(
-                    magisk=MagiskPathInvocation(
-                        local_path=cls.LOCAL.value,
-                        remote_path=cls.REMOTE.value,
-                    )
-                )
+        from ..image.magisk.magisk_image_info import MagiskImagePath
 
         class DirectoryType(Enum):
             OTA_PARENT_DIRECTORY = self.path.parent
             DIRECTORY = set_directory_pipeline(
                 parent_directory=self.file_name.path.parent
             )
-            DIRECTORIES = MagiskDirectory.build_invocation()
+            DIRECTORIES = VariableType.DIRECTORY.build(
+                magisk=MagiskImagePath.to_path_container()
+            )
             BOOT_DIRECTORIES = BootImageContainer.create()
             IMAGE_NAME = {
                 "patched": self.file_paths.magisk_image_name,

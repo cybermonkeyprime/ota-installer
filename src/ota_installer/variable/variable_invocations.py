@@ -3,19 +3,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-@dataclass(frozen=False, slots=True)
-class MagiskPathInvocation:
-    """Represents the local and remote directory paths."""
-
-    local_path: Path
-    remote_path: Path
-
-
 @dataclass(frozen=True, slots=True)
 class DirectoryNameInvocation:
     """Container for directory names used in the OTA installer."""
 
-    magisk: MagiskPathInvocation
+    from ..image.magisk.magisk_image_info import MagiskImageContainer
+
+    magisk: MagiskImageContainer
 
     def __iter__(self):
         return iter(self.__dict__.items())
@@ -47,4 +41,4 @@ class FilePartInvocation:
     signature: str | None = None
 
 
-# Signed off by Brian Sanford on 20260907
+# Signed off by Brian Sanford on 20261218
