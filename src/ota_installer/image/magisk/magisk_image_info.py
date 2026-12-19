@@ -25,10 +25,6 @@ class MagiskImagePath(Enum):
             remote_path=cls.REMOTE_PATH.value,
         )
 
-    @classmethod
-    def to_tuple(cls) -> tuple[Path, ...]:
-        return tuple(enum_member.value for enum_member in cls)
-
     @property
     def local_path(self) -> Path:
         """Returns the local path from the path container."""
