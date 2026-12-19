@@ -1,6 +1,6 @@
 # src/ota_installer/variables/variable_director.py
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import Enum, StrEnum
 from pathlib import Path
 from typing import Self
 
@@ -54,27 +54,33 @@ class VariableDirector:
     def set_directories(self) -> Self:
         from ..image.boot.boot_image_container import BootImageContainer
 
+        class MagiskDirectory(Enum):
+            LOCAL = MagiskImagePath.LOCAL_PATH.value
+            REMOTE = MagiskImagePath.REMOTE_PATH.value
+
+            @classmethod
+            def build_invocation(cls):
+                return VariableType.DIRECTORY.build(
+                    magisk=MagiskPathInvocation(
+                        local_path=cls.LOCAL.value,
+                        remote_path=cls.REMOTE.value,
+                    )
+                )
+
         class DirectoryType(Enum):
             OTA_PARENT_DIRECTORY = self.path.parent
             DIRECTORY = set_directory_pipeline(
                 parent_directory=self.file_name.path.parent
             )
+            DIRECTORIES = MagiskDirectory.build_invocation()
             BOOT_DIRECTORIES = BootImageContainer.create()
-            MAGISK = MagiskPathInvocation(
-                local_path=MagiskImagePath.LOCAL_PATH.value,
-                remote_path=MagiskImagePath.REMOTE_PATH.value,
-            )
             IMAGE_NAME = {
                 "patched": self.file_paths.magisk_image_name,
             }
 
         for member in DirectoryType:
-            if member is not DirectoryType.MAGISK:
-                setattr(self, member.name.lower(), member.value)
+            setattr(self, member.name.lower(), member.value)
 
-        self.directories: DirectoryDispatcher = VariableType.DIRECTORY.build(
-            magisk=DirectoryType.MAGISK.value
-        )
         return self
 
     @property
@@ -87,7 +93,7 @@ class VariableDirector:
 
     def get_dispatcher(self, process_type) -> object:
         """Retrieves the dispatcher for the given process type."""
-        return build_dispatcher(process_type, self)
+        return build_dispatcher(process_type, function_data=self)
 
 
 def variable_pipeline(path: Path) -> VariableDirector:
