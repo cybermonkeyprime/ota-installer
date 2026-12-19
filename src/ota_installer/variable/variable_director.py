@@ -1,4 +1,5 @@
 # src/ota_installer/variables/variable_director.py
+import warnings
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
 from pathlib import Path
@@ -47,30 +48,27 @@ class VariableDirector:
         from ..image.boot.boot_image_container import BootImageContainer
         from ..image.magisk.magisk_image_info import MagiskImagePath
 
-        class DirectoryName(StrEnum):
-            OTA_PARENT_DIRECTORY = auto()
-            DIRECTORY = auto()
-            DIRECTORIES = auto()
-            BOOT_DIRECTORIES = auto()
-            IMAGE_NAME = auto()
-
-        DIRECTORY_TYPES: frozendict = frozendict(  # pyrefly: ignore(unknown-name)
-            {
-                DirectoryName.OTA_PARENT_DIRECTORY: self.path.parent,
-                DirectoryName.DIRECTORY: set_directory_pipeline(
-                    parent_directory=self.file_name.path.parent
-                ),
-                DirectoryName.DIRECTORIES: VariableType.DIRECTORY.build(
-                    magisk=MagiskImagePath.to_path_container()
-                ),
-                DirectoryName.BOOT_DIRECTORIES: BootImageContainer.create(),
-                DirectoryName.IMAGE_NAME: {
-                    "patched": self.file_paths.magisk_image_name
-                },
-            }
+        DIRECTORY_NAMES: tuple[str, ...] = (
+            "ota_parent_directory",
+            "directory",
+            "directories",
+            "boot_directories",
+            "image_name",
         )
 
-        for name, value in DIRECTORY_TYPES.items():
+        DIRECTORY_VALUES: tuple[object, ...] = (
+            self.path.parent,
+            set_directory_pipeline(
+                parent_directory=self.file_name.path.parent
+            ),
+            VariableType.DIRECTORY.build(
+                magisk=MagiskImagePath.to_path_container()
+            ),
+            BootImageContainer.create(),
+            {"patched": self.file_paths.magisk_image_name},
+        )
+
+        for name, value in zip(DIRECTORY_NAMES, DIRECTORY_VALUES, strict=True):
             setattr(self, name.lower(), value)
 
         return self
