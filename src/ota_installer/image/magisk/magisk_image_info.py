@@ -4,7 +4,8 @@ from enum import Enum
 from pathlib import Path
 
 
-@dataclass(frozen=True, slots=True)
+# @dataclass(frozen=True, slots=True)
+@dataclass
 class MagiskImageContainer:
     """Represents a Magisk image with local and remote paths."""
 

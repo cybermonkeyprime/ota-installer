@@ -1,6 +1,6 @@
 # src/ota_installer/variables/variable_director.py
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import Enum, StrEnum, auto
 from pathlib import Path
 from typing import Self
 
@@ -47,21 +47,31 @@ class VariableDirector:
         from ..image.boot.boot_image_container import BootImageContainer
         from ..image.magisk.magisk_image_info import MagiskImagePath
 
-        class DirectoryType(Enum):
-            OTA_PARENT_DIRECTORY = self.path.parent
-            DIRECTORY = set_directory_pipeline(
-                parent_directory=self.file_name.path.parent
-            )
-            DIRECTORIES = VariableType.DIRECTORY.build(
-                magisk=MagiskImagePath.to_path_container()
-            )
-            BOOT_DIRECTORIES = BootImageContainer.create()
-            IMAGE_NAME = {
-                "patched": self.file_paths.magisk_image_name,
-            }
+        class DirectoryName(StrEnum):
+            OTA_PARENT_DIRECTORY = auto()
+            DIRECTORY = auto()
+            DIRECTORIES = auto()
+            BOOT_DIRECTORIES = auto()
+            IMAGE_NAME = auto()
 
-        for member in DirectoryType:
-            setattr(self, member.name.lower(), member.value)
+        DIRECTORY_TYPES: frozendict = frozendict(  # pyrefly: ignore(unknown-name)
+            {
+                DirectoryName.OTA_PARENT_DIRECTORY: self.path.parent,
+                DirectoryName.DIRECTORY: set_directory_pipeline(
+                    parent_directory=self.file_name.path.parent
+                ),
+                DirectoryName.DIRECTORIES: VariableType.DIRECTORY.build(
+                    magisk=MagiskImagePath.to_path_container()
+                ),
+                DirectoryName.BOOT_DIRECTORIES: BootImageContainer.create(),
+                DirectoryName.IMAGE_NAME: {
+                    "patched": self.file_paths.magisk_image_name
+                },
+            }
+        )
+
+        for name, value in DIRECTORY_TYPES.items():
+            setattr(self, name.lower(), value)
 
         return self
 
