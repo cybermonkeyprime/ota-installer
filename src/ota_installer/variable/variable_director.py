@@ -1,7 +1,5 @@
 # src/ota_installer/variables/variable_director.py
-import warnings
 from dataclasses import dataclass, field
-from enum import StrEnum, auto
 from pathlib import Path
 from typing import Self
 
