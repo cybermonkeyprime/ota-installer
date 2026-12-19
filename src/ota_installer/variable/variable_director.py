@@ -1,6 +1,6 @@
 # src/ota_installer/variables/variable_director.py
 from dataclasses import dataclass, field
-from enum import Enum, StrEnum, auto
+from enum import StrEnum, auto
 from pathlib import Path
 from typing import Self
 
