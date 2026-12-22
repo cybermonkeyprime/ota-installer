@@ -99,4 +99,4 @@ def is_zip_valid_path(path: Path) -> Path:
     return validate_ota_package(path)
 
 
-# Signed off by Brian Sanford on 20261215
+# Signed off by Brian Sanford on 20261221
