@@ -9,7 +9,7 @@ class SoftwareInfo(Enum):
     TITLE = "OTA-Installer"
     MAJOR_NUMBER = 2026
     MINOR_NUMBER = 12
-    PATCH_NUMBER = 14
+    PATCH_NUMBER = 21
 
     @classmethod
     def to_dict(cls) -> dict:
@@ -79,4 +79,4 @@ class SoftwareRenderer(SoftwareBase):  # ty: ignore[unsupported-base]
         return f"{self.title} - {self.fetch_normal_display()}"
 
 
-# Signed off by Brian Sanford on 20261214
+# Signed off by Brian Sanford on 20261221
