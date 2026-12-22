@@ -46,27 +46,21 @@ class VariableDirector:
         from ..image.boot.boot_image_container import BootImageContainer
         from ..image.magisk.magisk_image_info import MagiskImagePath
 
-        DIRECTORY_NAMES: tuple[str, ...] = (
-            "ota_parent_directory",
-            "directory",
-            "directories",
-            "boot_directories",
-            "image_name",
+        DIRECTORY_PROPERTIES: frozendict[str, object] = frozendict(  # pyrefly: ignore(unkown-name)
+            {
+                "ota_parent_directory": self.path.parent,
+                "directory": set_directory_pipeline(
+                    parent_directory=self.file_name.path.parent
+                ),
+                "directories": VariableType.DIRECTORY.build(
+                    magisk=MagiskImagePath.to_path_container()
+                ),
+                "boot_directories": BootImageContainer.create(),
+                "image_name": {"patched": self.file_paths.magisk_image_name},
+            }
         )
 
-        DIRECTORY_VALUES: tuple[object, ...] = (
-            self.path.parent,
-            set_directory_pipeline(
-                parent_directory=self.file_name.path.parent
-            ),
-            VariableType.DIRECTORY.build(
-                magisk=MagiskImagePath.to_path_container()
-            ),
-            BootImageContainer.create(),
-            {"patched": self.file_paths.magisk_image_name},
-        )
-
-        for name, value in zip(DIRECTORY_NAMES, DIRECTORY_VALUES, strict=True):
+        for name, value in DIRECTORY_PROPERTIES.items():
             setattr(self, name.lower(), value)
 
         return self
