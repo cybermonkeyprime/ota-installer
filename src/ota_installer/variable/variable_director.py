@@ -20,14 +20,14 @@ class VariableDirector:
 
     def set_base_variables(self) -> Self:
         self.base_variables = VariableType.CONTEXT.build(file_path=self.path)
-        if self.undefined_variables_error():
+        if self.base_variables_error():
             LogType.ERROR.raise_error(
                 exception_type=AttributeError,
                 response="Variables are unset or invalid",
             )
         return self
 
-    def undefined_variables_error(self) -> bool:
+    def base_variables_error(self) -> bool:
         is_none: bool = self.base_variables is None
         is_zero_length_str: bool = (
             isinstance(self.base_variables, str)
