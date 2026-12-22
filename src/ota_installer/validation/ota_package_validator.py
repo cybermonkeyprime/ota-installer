@@ -17,7 +17,7 @@ class EmptyZipFileError(ValueError):
     pass
 
 
-def pipeline_step(func: Callable):
+def pipeline_step(func: Callable) -> Callable:
     func.is_step = True
     return func
 
