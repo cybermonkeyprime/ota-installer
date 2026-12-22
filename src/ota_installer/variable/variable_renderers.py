@@ -1,8 +1,8 @@
 # src/ota_installer/variable/variable_renderers.py
+from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any
 
 from .variable_invocations import DirectoryNameInvocation, FileNameInvocation
 
@@ -16,7 +16,7 @@ class FilePathRenderer:
     magisk: str | None = None
     payload: str | None = None
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[tuple[str, ...]]:
         return iter(self.__dict__.items())
 
     def __post_init__(self) -> None:
@@ -64,7 +64,7 @@ class FilePartRenderer:
 
         FILENAME_PATTERN = "{device}-{pkg_type}-{build_id}-{signature}"
 
-        filename_stem = self.file_path.stem
+        filename_stem: str = self.file_path.stem
 
         result = parse(FILENAME_PATTERN, filename_stem)
 
@@ -89,7 +89,7 @@ class FilePartContainer:
 class VariableRenderer[T]:
     class_type: type[T]
 
-    def __call__(self, **arguments: Any) -> T:
+    def __call__(self, **arguments: object) -> T:
         return self.class_type(**arguments)
 
 
@@ -99,7 +99,7 @@ class VariableType(Enum):
     FILE_PATH = VariableRenderer(FilePathRenderer)
     DIRECTORY = VariableRenderer(DirectoryNameInvocation)
 
-    def build(self, **kwargs: Any) -> Any:
+    def build(self, **kwargs: object) -> object:
         return self.value(**kwargs)
 
 
