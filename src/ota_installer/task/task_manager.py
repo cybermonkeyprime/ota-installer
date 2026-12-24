@@ -76,7 +76,7 @@ class Pipeline:
             return
 
         for stage in self.stages:
-            task_class = Plugin.TASK[stage]
+            task_class: type = Plugin.TASK[stage]
 
             task_director(
                 instance=context,
