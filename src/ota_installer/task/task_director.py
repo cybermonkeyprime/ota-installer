@@ -16,24 +16,25 @@ class TaskInvocation:
     def __post_init__(self) -> None:
         """Initializes the task dispatcher."""
 
+        self.dispatcher: TaskGroupTypeDispatcher = self.get_dispatcher()
+        LogType.DEBUG.write(f"dispatcher type: {type(self.dispatcher)!r}")
+
+    def get_dispatcher(self) -> TaskGroupTypeDispatcher:
         from ..dispatcher.dispatcher_type import DispatcherType
         from ..plugin.plugin_dispatcher_adapter import (
             PluginDispatcherAdapter,
         )
 
-        self.dispatcher = cast(
+        return cast(
             TaskGroupTypeDispatcher,
             PluginDispatcherAdapter(
                 DispatcherType.TASK_GROUP.value, TASK_GROUPS
             ).load(),
         )
-        LogType.DEBUG.write(f"dispatcher type: {type(self.dispatcher)!r}")
 
     def get_instance(self, key: str) -> Callable:
         """Retrieves the dispatcher instance for a given key."""
-        LogType.INFO.write(
-            f"Retrieving dispatcher instance for key: {key}"
-        )
+        LogType.INFO.write(f"Retrieving dispatcher instance for key: {key}")
         return self.dispatcher.get_instance(key)
 
     def contains(self, key: str):
@@ -50,10 +51,8 @@ class TaskDirector:
         """Iterates over tasks in the specified task group."""
         from .task_manager import Pipeline
 
-        LogType.INFO.write(
-            f"Executing task iteration for: {task_group_key}"
-        )
-        stages = cast(
+        LogType.INFO.write(f"Executing task iteration for: {task_group_key}")
+        stages: tuple[str, ...] | None = cast(
             tuple[str, ...] | None,
             self.dispatcher.get_instance(key=task_group_key),
         )

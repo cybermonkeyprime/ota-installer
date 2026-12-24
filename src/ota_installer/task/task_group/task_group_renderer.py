@@ -17,7 +17,7 @@ class TaskGroupRenderer:
     pipeline: Pipeline
     task_name: str
 
-    def __call__(self, *args, **kwargs) -> tuple[str, ...]:
+    def __call__(self) -> tuple[str, ...]:
         from ...style import decorator
 
         LogType.DEBUG.write(
