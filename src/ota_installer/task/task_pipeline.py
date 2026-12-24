@@ -43,7 +43,7 @@ class TaskPipeline:
 
     def set_path(self) -> Self:
         """Sets the path from CLI arguments."""
-        self.path = self.arguments.path
+        self.path: Path = self.arguments.path
         return self
 
     def initialize_task_manager(self) -> Self:
@@ -66,4 +66,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-# Signed off by Brian Sanford on 20260831
+# Signed off by Brian Sanford on 20261224
