@@ -44,7 +44,7 @@ class TaskManager:
 
     def log_and_process_variables(self) -> None:
         """Logs and processes the variables from the variable manager."""
-        log_api = {
+        log_api: dict[str, str] = {
             "debug": f"TaskManager.log_and_process_variables(): {self.variable=}",
             "error": "Variable manager is not initialized.",
         }
@@ -90,27 +90,24 @@ class TaskDirectorRender:
     arguments: dict | None
 
     def run(self):
-        arguments = self.arguments if self.arguments is not None else {}
+        arguments: dict[str, object] = (
+            self.arguments if self.arguments is not None else {}
+        )
         return self.cls(**arguments)
 
 
 def task_director(instance: VariableDirector, task_name: Callable) -> None:
     """Manages the initiation of task processing."""
-    LogType.INFO.write(f"Initiating task: {task_name.__name__}")
+    LogType.INFO.write(f"Initiating task: {type(task_name).__name__}")
     task = task_name(instance=instance)
 
     class TaskDirectorError(Enum):
-        LOGGER = TaskDirectorRender(
+        LOGGER = render_task_director(
             logger.error,
-            {
-                "message": f"Task {task_name!r} is missing perform_task() method."
-            },
+            f"Task {task_name!r} is missing perform_task() method.",
         )
-        VALUE = TaskDirectorRender(
-            ValueError,
-            {
-                "message": f"Task {task_name!r} is not executable.",
-            },
+        VALUE = render_task_director(
+            ValueError, f"Task {task_name!r} is not executable."
         )
 
         def run(self):
@@ -121,6 +118,12 @@ def task_director(instance: VariableDirector, task_name: Callable) -> None:
         raise TaskDirectorError.VALUE.run()
 
     task.perform_task()
+
+
+def render_task_director(
+    error_type: Callable, response: str
+) -> TaskDirectorRender:
+    return TaskDirectorRender(error_type, {"message": response})
 
 
 def _is_executable(task: object) -> bool:
@@ -136,4 +139,4 @@ def _skipped_task_group_msg() -> str:
     return "Task Group skipped"
 
 
-# Signed off by Brian Sanford on 20260702
+# Signed off by Brian Sanford on 20261224
