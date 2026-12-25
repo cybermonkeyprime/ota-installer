@@ -32,7 +32,7 @@ class TaskGroupTypeDispatcher(DispatcherTemplate):
 
     @singledispatchmethod
     def collection_type(self, obj) -> dict:
-        LogType.ERROR.write_log(
+        LogType.ERROR.write(
             f"Unsupported object type passed to dispatcher: {type(obj)}",
         )
         return {}

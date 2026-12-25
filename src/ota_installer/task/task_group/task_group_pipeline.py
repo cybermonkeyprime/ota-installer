@@ -93,8 +93,6 @@ MIGRATION = Pipeline(
             index=4,
             title="Pull Magisk Image",
             description="📥 Pulling the patched Magisk image to your computer.",
-            command_string="",
-            reminder="",
         ),
     )
 )
