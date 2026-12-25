@@ -31,7 +31,7 @@ class DisplayStep:
         processor.process_items()
 
 
-DIRECTORY_DISPLAY_STEPS = (
+DIRECTORY_DISPLAY_STEPS: tuple[DisplayStep, ...] = (
     DisplayStep(
         name="ota_file_directory",
         processor_type=VariableFileProcessor,
@@ -63,7 +63,7 @@ DIRECTORY_DISPLAY_STEPS = (
 )
 
 
-FILE_DISPLAY_STEPS = (
+FILE_DISPLAY_STEPS: tuple[DisplayStep, ...] = (
     DisplayStep(
         name="ota_file_name",
         processor_type=VariableFileProcessor,

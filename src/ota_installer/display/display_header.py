@@ -41,7 +41,7 @@ class DisplayRenderer:
     value: str
     decorator: DisplayDecorator | None = None
 
-    def __call__(self):
+    def __call__(self) -> str:
         """Return the value processed by the decorator if available."""
 
         def provider() -> str:
@@ -50,7 +50,7 @@ class DisplayRenderer:
         if self.decorator is None:
             return provider()
 
-        callback = self.decorator(provider)
+        callback: Callable = self.decorator(provider)
         return callback()
 
 
