@@ -56,7 +56,6 @@ class TaskOpsItemType(Enum):
         """
         key: str = field_name.upper()
 
-        # Explicit membership check: 'Look Before You Leap'
         if not key:
             raise AttributeError(
                 f"Invalid field: '{field_name}'. "

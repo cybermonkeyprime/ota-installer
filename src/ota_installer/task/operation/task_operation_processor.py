@@ -2,14 +2,10 @@
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
 from functools import partial
-from pathlib import Path
 from typing import Self
 
-from ...log_setup import LogType
-from ...plugin.plugin_dispatcher_adapter import PluginDispatcherAdapter
 from ...style import decorator
 from ...style.style_renderer import StyleRenderer
-from .image_path_resolver import ImagePathResolver
 from .shell_command_execution import ShellCommandExecutor
 from .task_operation_invocation import (
     DefaultIndent,
@@ -25,7 +21,7 @@ class TaskAspect(StrEnum):
     DESCRIPTION = auto()
 
     @property
-    def indent_printer(self):
+    def indent_printer(self) -> partial:
         return partial(
             decorator.ColorizedIndentPrinter,
             indent=Indents[self.name],
@@ -112,11 +108,11 @@ class TaskOperationProcessor:
         self.execute_command_string()
 
 
-def main():
+def main() -> None:
     """Main entry point of the application."""
     pass
 
 
 if __name__ == "__main__":
     main()
-# Signed off by Brian Sanford on 20260920
+# Signed off by Brian Sanford on 20261225
