@@ -15,9 +15,8 @@ class TaskGroupDirector:
     @property
     def valid_group(self) -> bool:
         """Validates task group rules."""
-        return bool(self.task_group) and self.dispatcher.contains(
-            self.task_group
-        )
+        group = self.task_group
+        return bool(group) and self.dispatcher.contains(group)
 
     def execute(self) -> None:
         """Executes tasks based on the task group rules."""
