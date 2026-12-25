@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from ...log_setup import LogType
 from ...task.task_director import TaskDirector, TaskInvocation
-from .task_group_names import TaskGroupName
+from .task_group_names import TaskGroupName, get_enum_members
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,7 +40,7 @@ class TaskGroupDirector:
 
     def execute_all(self) -> None:
         """Executes all tasks defined in the task group keys."""
-        for task_group_key in TaskGroupName.get_task_group_members():
+        for task_group_key in get_enum_members(cls=TaskGroupName):
             self.task_director.execute(task_group_key)
 
 
