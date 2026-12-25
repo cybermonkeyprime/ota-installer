@@ -10,9 +10,9 @@ class TaskGroupName(StrEnum):
     APPLICATION = auto()
 
 
-def get_enum_members(cls: type[Enum]) -> tuple[str, ...]:
-    """Returns the keys of the task groups."""
-    return tuple(enum.value for enum in cls)
+def enum_values_to_tuple(enum: type[Enum]) -> tuple[str, ...]:
+    """Returns the keys of the enum class."""
+    return tuple(member.value for member in enum)
 
 
 # Signed off by Brian Sanford on 20260903

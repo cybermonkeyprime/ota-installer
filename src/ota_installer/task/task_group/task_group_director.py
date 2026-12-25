@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from ...log_setup import LogType
 from ...task.task_director import TaskDirector, TaskInvocation
-from .task_group_names import TaskGroupName, get_enum_members
+from .task_group_names import TaskGroupName, enum_values_to_tuple
 
 
 @dataclass(frozen=True, slots=True)
@@ -15,7 +15,7 @@ class TaskGroupDirector:
     @property
     def valid_group(self) -> bool:
         """Validates task group rules."""
-        group = self.task_group
+        group: str = self.task_group
         return bool(group) and self.dispatcher.contains(group)
 
     def execute(self) -> None:
@@ -40,7 +40,7 @@ class TaskGroupDirector:
 
     def execute_all(self) -> None:
         """Executes all tasks defined in the task group keys."""
-        for task_group_key in get_enum_members(cls=TaskGroupName):
+        for task_group_key in enum_values_to_tuple(enum=TaskGroupName):
             self.task_director.execute(task_group_key)
 
 
