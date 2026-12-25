@@ -10,7 +10,7 @@ from .task_group_names import TaskGroupName
 class TaskGroupDirector:
     task_director: TaskDirector
     dispatcher: TaskInvocation
-    task_group: str | None = None
+    task_group: str
 
     @property
     def valid_group(self) -> bool:
@@ -44,4 +44,4 @@ class TaskGroupDirector:
             self.task_director.execute(task_group_key)
 
 
-# Signed off by Brian Sanford on 20260901
+# Signed off by Brian Sanford on 20261225
