@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from ...log_setup import LogType
+from .task_group_names import TaskGroupName
 from .task_group_pipeline import (
     APPLICATION,
     MIGRATION,
@@ -12,7 +13,7 @@ from .task_group_pipeline import (
 )
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class TaskGroupRenderer:
     pipeline: Pipeline
     task_name: str
@@ -20,8 +21,10 @@ class TaskGroupRenderer:
     def __call__(self) -> tuple[str, ...]:
         from ...style import decorator
 
+        task_name = f"{self.task_name.capitalize()} Task"
+
         LogType.DEBUG.write(
-            f"Rendering task group confirmation: {self.task_name}",
+            f"Rendering task group confirmation: {task_name}",
         )
 
         def result() -> tuple[str, ...]:
@@ -31,7 +34,7 @@ class TaskGroupRenderer:
         def execute_pipeline() -> tuple[str, ...]:
             decorated_function: Callable = decorator.ConfirmationPrompt(
                 char=" ",
-                comment=f"perform the {self.task_name}s",
+                comment=f"perform the {task_name}s",
             )(result)
 
             return decorated_function()
@@ -40,16 +43,13 @@ class TaskGroupRenderer:
 
 
 TASK_GROUPS: dict[str, TaskGroupRenderer] = {
-    "preparation": TaskGroupRenderer(
-        pipeline=PREPARATION,
-        task_name="Preparation Task",
+    TaskGroupName.PREPARATION: TaskGroupRenderer(
+        pipeline=PREPARATION, task_name=TaskGroupName.PREPARATION
     ),
-    "migration": TaskGroupRenderer(
-        pipeline=MIGRATION,
-        task_name="Migration Task",
+    TaskGroupName.MIGRATION: TaskGroupRenderer(
+        pipeline=MIGRATION, task_name=TaskGroupName.MIGRATION
     ),
-    "application": TaskGroupRenderer(
-        pipeline=APPLICATION,
-        task_name="Application Task",
+    TaskGroupName.APPLICATION: TaskGroupRenderer(
+        pipeline=APPLICATION, task_name=TaskGroupName.APPLICATION
     ),
 }
