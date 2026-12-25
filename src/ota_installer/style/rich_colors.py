@@ -23,4 +23,4 @@ class RichColors(StrEnum):
         return self.tag(closing=True)
 
 
-# src/ota_installer/style/rich_colors.py
+# Signed off by Brian Sanford on 20261225
