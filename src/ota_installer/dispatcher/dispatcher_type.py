@@ -11,9 +11,5 @@ class DispatcherType(StrEnum):
     TASK_GROUP = auto()
     VARIABLE = auto()
 
-    @classmethod
-    def allowed_dispatchers(cls):
-        return tuple(member.value for member in cls)
-
 
 # Signed off by Brian Sanford on 20260827

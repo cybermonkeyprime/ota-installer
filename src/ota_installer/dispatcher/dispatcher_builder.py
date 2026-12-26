@@ -1,5 +1,6 @@
 # src/ota_installer/dispatcher/dispatcher_builder.py
 from ..log_setup import LogType
+from ..transform.enum import enum_values_to_tuple
 from .dispatcher_type import DispatcherType
 
 
@@ -8,7 +9,7 @@ def build_dispatcher(
     function_data: object,
 ) -> object:
     normalized_type = process_type.strip().lower()
-    allowed_dispatchers = DispatcherType.allowed_dispatchers()
+    allowed_dispatchers: tuple[str, ...] = enum_values_to_tuple(DispatcherType)
 
     if normalized_type not in allowed_dispatchers:
         LogType.ERROR.raise_error(
