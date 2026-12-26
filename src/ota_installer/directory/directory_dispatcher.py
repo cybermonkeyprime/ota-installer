@@ -1,5 +1,5 @@
 # src/ota_installer/directory/directory_dispatcher.py
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
@@ -7,6 +7,7 @@ from ..dispatcher.dispatcher_template import DispatcherTemplate
 from ..dispatcher.dispatcher_type import DispatcherType
 from ..log_setup import LogType
 from ..plugin.plugin_registry import Plugin
+from ..variable.variable_director import VariableDirector
 from .directory_type import DirectoryType
 
 
@@ -15,7 +16,7 @@ from .directory_type import DirectoryType
 class DirectoryDispatcher(DispatcherTemplate):
     """Handles directory operations for the dispatcher."""
 
-    director: type = field(default_factory=lambda: type)
+    director: VariableDirector
 
     def __post_init__(self) -> None:
         """Initializes the directory collection based on provided object."""
@@ -30,11 +31,11 @@ class DirectoryDispatcher(DispatcherTemplate):
         boot_image = self.director.directory.boot_image
         magisk_image = self.director.directories.magisk
 
-        boot_dict = {
+        boot_dict: dict[Enum, Path] = {
             enum[name.upper()]: getattr(boot_image, name)
             for name in ["stock", "magisk"]
         }
-        magisk_dict = {
+        magisk_dict: dict[Enum, Path] = {
             enum[name.upper()]: Path(getattr(magisk_image, f"{name}_path"))
             for name in ["local", "remote"]
         }
