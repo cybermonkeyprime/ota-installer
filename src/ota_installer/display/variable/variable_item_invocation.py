@@ -29,9 +29,7 @@ class VariableTableBuilder:
             justify="left",
             style=RichColors.YELLOW,
         )
-        self.table.add_column(
-            "Value", justify="left", style=RichColors.YELLOW
-        )
+        self.table.add_column("Value", justify="left", style=RichColors.YELLOW)
         self.indent = indent
 
     def add(self, title: str, value: str) -> None:
