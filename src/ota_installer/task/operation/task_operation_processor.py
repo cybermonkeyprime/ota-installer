@@ -6,6 +6,7 @@ from typing import Self
 
 from ...style import decorator
 from ...style.style_renderer import StyleRenderer
+from ...transform.enum import validate_enum_value
 from .shell_command_execution import ShellCommandExecutor
 from .task_operation_invocation import (
     DefaultIndent,
@@ -48,7 +49,7 @@ class TaskOperationProcessor:
 
     def set_item(self, field_name: str, value: object) -> Self:
         """Sets the value of a task field."""
-        expected_type = TaskOpsItemType.get_validated_type(field_name)
+        expected_type = validate_enum_value(TaskOpsItemType, field_name)
         if not isinstance(value, expected_type):
             raise TypeError(
                 f"Expected value of type {expected_type.__name__} for "
@@ -59,7 +60,7 @@ class TaskOperationProcessor:
 
     def get_item(self, field_name: str) -> object:
         """Retrieves the value of a task field."""
-        TaskOpsItemType.get_validated_type(field_name)
+        validate_enum_value(TaskOpsItemType, field_name)
         return getattr(self, field_name.lower(), None)
 
     def show_index_and_title(self) -> str:

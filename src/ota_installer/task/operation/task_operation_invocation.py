@@ -48,22 +48,6 @@ class TaskOpsItemType(Enum):
     REMINDER = str
     COMMAND_STRING = str
 
-    @classmethod
-    def get_validated_type(cls, field_name: str) -> type:
-        """
-        Validates field existence using a whitelist check.
-        Raises AttributeError immediately on failure (Fail-Fast).
-        """
-        key: str = field_name.upper()
-
-        if not key:
-            raise AttributeError(
-                f"Invalid field: '{field_name}'. "
-                f"Allowed fields are: {', '.join(cls._member_names_)}"
-            ) from None
-
-        return cls[key].value
-
 
 @dataclass
 class TaskOperationContainer:

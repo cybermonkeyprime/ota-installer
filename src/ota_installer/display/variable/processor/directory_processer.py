@@ -16,16 +16,16 @@ class DirectoryItemInfo(Enum):
     REMINDER = str
     COMMAND_STRING = str
 
-    @classmethod
-    def get_validated_type(cls, field_name: str) -> type:
-        """Validates field existence using a whitelist check."""
-        if (key := field_name.upper()) not in cls._member_names_:
-            raise AttributeError(
-                f"Invalid field: '{field_name}'. "
-                f"Allowed fields are: {', '.join(cls._member_names_)}"
-            ) from None
 
-        return cls[key].value
+def validate_enum_value(enum: type[Enum], field_name: str) -> type:
+    """Validates field existence using a whitelist check."""
+    if (key := field_name.upper()) not in enum._member_names_:
+        raise AttributeError(
+            f"Invalid field: '{field_name}'. "
+            f"Allowed fields are: {', '.join(enum._member_names_)}"
+        ) from None
+
+    return enum[key].value
 
 
 @dataclass
