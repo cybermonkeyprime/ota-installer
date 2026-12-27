@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from ...log_setup import LogType
 from ...task.task_director import TaskDirector, TaskInvocation
-from ...transform.enum import enum_values_to_tuple
+from ...transform.enum_behavior import enum_values_to_tuple
 from .task_group_names import TaskGroupName
 
 

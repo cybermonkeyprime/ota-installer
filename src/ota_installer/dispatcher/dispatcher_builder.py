@@ -1,6 +1,6 @@
 # src/ota_installer/dispatcher/dispatcher_builder.py
 from ..log_setup import LogType
-from ..transform.enum import enum_values_to_tuple
+from ..transform.enum_behavior import enum_values_to_tuple
 from .dispatcher_type import DispatcherType
 
 
