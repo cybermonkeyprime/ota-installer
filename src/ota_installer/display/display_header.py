@@ -1,37 +1,24 @@
 # src/ota_installer/display/display_header.py
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from enum import Enum, StrEnum, auto
 from subprocess import CompletedProcess, run
 from typing import Self
 
 from rich.control import Control
 
-from ota_installer.style.decorator.figletizer import FontType
-
 from ..log_setup import LogType
 from ..style import decorator
+from ..style.decorator.figletizer import FontType
 from ..style.rich_colors import RichColors
 from ..style.style_renderer import SEPARATOR
 from ..versioning.version_config import SoftwareInfo
+from .display_constants import DisplayHeader, DisplayType
 
 type DisplayDecorator = Callable[[Callable[[], str]], Callable[[], str]]
 
 
 class DisplayStepError(Exception):
     pass
-
-
-class DisplayType(Enum):
-    VERBOSE = SoftwareInfo.display()
-    CONCISE = SoftwareInfo.formatted()
-
-
-class DisplayHeader(StrEnum):
-    TITLE = auto()
-    MOVE_CURSOR_UP = auto()
-    SEPARATOR = auto()
-    SUBTITLE = auto()
 
 
 @dataclass(frozen=True)
@@ -159,5 +146,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-# Signed off by Brian Sanford on 20260628
+# Signed off by Brian Sanford on 20261226
