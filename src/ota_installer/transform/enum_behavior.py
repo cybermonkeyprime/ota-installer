@@ -6,7 +6,7 @@ def enum_values_to_tuple(enum: type[Enum]) -> tuple[str, ...]:
     return tuple(member.value for member in enum)
 
 
-def _enum_to_fields(
+def enum_to_fields(
     enum_cls: type[Enum],
 ) -> tuple[tuple[str, type, object], ...]:
     """
@@ -41,6 +41,12 @@ def validate_key_existance(enum: type[Enum], field_name: str) -> type:
         ) from None
 
     return enum[key].value
+
+
+def enum_to_dict(enum: type[Enum]) -> dict:
+    return {
+        name.lower(): member.value for name, member in enum.__members__.items()
+    }
 
 
 # Signed off by Brian Sanford on 20261226

@@ -2,6 +2,8 @@
 from dataclasses import dataclass, make_dataclass
 from enum import Enum
 
+from ..transform.enum_behavior import enum_to_dict
+
 
 class SoftwareInfo(Enum):
     """Enumeration for software version constants."""
@@ -12,19 +14,8 @@ class SoftwareInfo(Enum):
     PATCH_NUMBER = 21
 
     @classmethod
-    def to_dict(cls) -> dict:
-        return {
-            name.lower(): member.value
-            for name, member in cls.__members__.items()
-        }
-
-    @classmethod
-    def from_info(cls) -> tuple:
-        return _enum_to_fields(cls)
-
-    @classmethod
     def render(cls) -> SoftwareRenderer:
-        return SoftwareRenderer(**cls.to_dict())
+        return SoftwareRenderer(**enum_to_dict(cls))
 
     @classmethod
     def display(cls) -> str:
@@ -39,7 +30,7 @@ class SoftwareInfo(Enum):
         return cls.render().fetch_version_stats()
 
 
-def _enum_to_fields(
+def enum_to_fields(
     enum_cls: type[Enum],
 ) -> tuple[tuple[str, type, object], ...]:
     """
@@ -55,7 +46,7 @@ SoftwareBase: type = (
     # Class that converts SoftwareInfo keys into object variables
     make_dataclass(
         cls_name="SoftwareBase",
-        fields=SoftwareInfo.from_info(),
+        fields=enum_to_fields(SoftwareInfo),
         slots=True,
     )
 )
