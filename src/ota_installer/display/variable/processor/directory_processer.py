@@ -17,17 +17,6 @@ class DirectoryItemInfo(Enum):
     COMMAND_STRING = str
 
 
-def validate_enum_value(enum: type[Enum], field_name: str) -> type:
-    """Validates field existence using a whitelist check."""
-    if (key := field_name.upper()) not in enum._member_names_:
-        raise AttributeError(
-            f"Invalid field: '{field_name}'. "
-            f"Allowed fields are: {', '.join(enum._member_names_)}"
-        ) from None
-
-    return enum[key].value
-
-
 @dataclass
 class DirectoryIterationProcessor(BaseProcessor):
     """Processes directory iterations for variable management."""
