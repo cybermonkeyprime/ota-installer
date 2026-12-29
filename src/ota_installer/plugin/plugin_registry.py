@@ -2,23 +2,20 @@
 from collections.abc import Callable, KeysView
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TypeVar
 
-PluginType = TypeVar("PluginType")
-ClassType = type[object]
+type ClassType = type[object]
 
 
 @dataclass
-class Registry:
+class Registry[PluginType]:
     """A reusable name-to-object registry."""
 
     name: str
-    _registry: dict[str, ClassType] = field(default_factory=dict)
+    _registry: dict[str, ClassType] = field(
+        default_factory=dict[str, ClassType]
+    )
 
-    def register(
-        self,
-        key: str,
-    ) -> Callable[[PluginType], PluginType]:
+    def register(self, key: str) -> Callable[[PluginType], PluginType]:
         """Return a decorator that registers an object under the given key."""
 
         normalized_key = key.lower().strip()
@@ -69,7 +66,7 @@ class Plugin(Enum):
     DISPATCHER = Registry("dispatcher_plugin")
     TASK = Registry("task_plugin")
 
-    def register(
+    def register[PluginType](
         self,
         name: str,
     ) -> Callable[[PluginType], PluginType]:

@@ -115,7 +115,7 @@ def task_director(instance: VariableDirector, task_name: Callable) -> None:
 
     if not _is_executable(task):
         TaskDirectorError.LOGGER.run()
-        raise TaskDirectorError.VALUE.run()
+        raise TaskDirectorError.VALUE.run()  # pyrefly: ignore(bad-raise)
 
     task.perform_task()
 

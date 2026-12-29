@@ -25,6 +25,7 @@ dependencies = [
   "zstandard>=0.23.0",
   "parse>=1.22.1",
   "payload-dumper>=0.3.0",
+  "ruff>=0.14.10",
 ]
 [tool.setuptools]
 package-dir = { "" = "src" }
@@ -52,7 +53,7 @@ dependencies = []
 
 [tool.ruff]
 line-length = 79
-target-version = "py315"
+target-version = "py314"
 
 select = [
   "E",   # pycodestyle errors
