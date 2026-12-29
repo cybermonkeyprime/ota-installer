@@ -2,7 +2,7 @@ from enum import Enum
 
 
 def enum_values_to_tuple(enum: type[Enum]) -> tuple[str, ...]:
-    """Returns the keys of the enum class."""
+    """Returns the value of the enum class as a tuple."""
     return tuple(member.value for member in enum)
 
 
@@ -18,18 +18,22 @@ def enum_to_fields(
     )
 
 
-def validate_enum_value(enum: type[Enum], field_name: str) -> type:
-    """Validates field existence using a whitelist check."""
-    if (key := field_name.upper()) not in enum._member_names_:
+def validate_field_value(enum: type[Enum], field_name: str) -> type:
+    """
+    Validates field existence using a whitelist check.
+    Raises AttributeError immediately on failure (Fail-Fast).
+    """
+    member_names = enum._member_names_
+    if (key := field_name.upper()) not in member_names:
         raise AttributeError(
             f"Invalid field: '{field_name}'. "
-            f"Allowed fields are: {', '.join(enum._member_names_)}"
+            f"Allowed fields are: {', '.join(member_names)}"
         ) from None
 
     return enum[key].value
 
 
-def validate_key_existance(enum: type[Enum], field_name: str) -> type:
+def get_field_value(enum: type[Enum], field_name: str) -> type:
     """
     Validates field existence using a whitelist check.
     Raises AttributeError immediately on failure (Fail-Fast).
@@ -39,7 +43,6 @@ def validate_key_existance(enum: type[Enum], field_name: str) -> type:
             f"Invalid field: '{field_name}'. "
             f"Allowed fields are: {', '.join(enum._member_names_)}"
         ) from None
-
     return enum[key].value
 
 
