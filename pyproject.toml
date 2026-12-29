@@ -99,4 +99,4 @@ invalid-generic-enum = "ignore"
 mismatched-enum-name = "ignore"
 
 [dependency-groups]
-dev = ["ruff>=0.14.10", "vulture>=2.14"]
+dev = ["ruff>=0.17.8", "vulture>=2.14"]
