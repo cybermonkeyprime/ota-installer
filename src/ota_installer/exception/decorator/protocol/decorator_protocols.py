@@ -1,8 +1,6 @@
 # src/ota_installer/protocols/decorators.py
 from collections.abc import Callable
-from typing import Protocol, TypeVar
-
-R = TypeVar("R")
+from typing import Protocol
 
 """
 Shared Protocols for decorator typing.
@@ -11,10 +9,10 @@ __call__.
 """
 
 
-class GenericDecorator(Protocol[R]):
+class GenericDecorator(Protocol):
     """GenericDecorator: for decorators that preserve the return type."""
 
-    def __call__(self, func: Callable[..., R]) -> Callable[..., R]: ...
+    def __call__[R](self, func: Callable[..., R]) -> Callable[..., R]: ...
 
 
 class StringReturningDecorator(Protocol):
