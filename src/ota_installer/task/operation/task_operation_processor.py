@@ -1,15 +1,11 @@
 # src/ota_installer/tasks/operations/task_operation_processor.py
 from dataclasses import dataclass, field
-from enum import StrEnum, auto
+from enum import Enum, StrEnum, auto
 from functools import partial
 from typing import Self
 
 from ...style import decorator
 from ...style.style_renderer import StyleRenderer
-from ...transform.enum_behavior import (
-    get_field_value,
-    validate_field_value,
-)
 from .shell_command_execution import ShellCommandExecutor
 from .task_operation_invocation import (
     DefaultIndent,
@@ -41,7 +37,7 @@ TASK_INDENT = StyleRenderer(
 )
 
 
-@dataclass
+@dataclass(slots=True)
 class TaskOperationProcessor:
     index: int = field(init=False)
     title: str = field(init=False)
@@ -52,8 +48,8 @@ class TaskOperationProcessor:
 
     def set_item(self, field_name: str, value: object) -> Self:
         """Sets the value of a task field."""
-        expected_type: type = get_field_value(TaskOpsItemType, field_name)
-        if not isinstance(value, expected_type):
+        expected_type: type = get_field_type(TaskOpsItemType, field_name)
+        if not is_expected_type(value, expected_type):
             raise TypeError(
                 f"Expected value of type {expected_type.__name__} for "
                 f"'{field_name}', but got {type(value).__name__} instead."
@@ -110,6 +106,38 @@ class TaskOperationProcessor:
             self.show_description()
         self.show_command_string()
         self.execute_command_string()
+
+
+def is_expected_type(value: object, expected_type: type) -> bool:
+    return isinstance(value, expected_type)
+
+
+def get_field_type(enum: type[Enum], field_name: str) -> type:
+    """
+    Validates field existence using a whitelist check.
+    Raises AttributeError immediately on failure (Fail-Fast).
+    """
+    if not (key := field_name.upper()):
+        raise AttributeError(
+            f"Invalid field: '{field_name}'. "
+            f"Allowed fields are: {', '.join(enum._member_names_)}"
+        ) from None
+    return enum[key].value
+
+
+def validate_field_value(enum: type[Enum], field_name: str) -> type:
+    """
+    Validates field existence using a whitelist check.
+    Raises AttributeError immediately on failure (Fail-Fast).
+    """
+    member_names = enum._member_names_
+    if (key := field_name.upper()) not in member_names:
+        raise AttributeError(
+            f"Invalid field: '{field_name}'. "
+            f"Allowed fields are: {', '.join(member_names)}"
+        ) from None
+
+    return enum[key].value
 
 
 def main() -> None:

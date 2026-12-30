@@ -1,7 +1,7 @@
 # src/ota_installer/tasks/operations/task_operation_executor.py
 from dataclasses import dataclass
 from enum import StrEnum
-from functools import partial
+from functools import partial, singledispatchmethod
 from subprocess import check_output, run
 from typing import Self
 

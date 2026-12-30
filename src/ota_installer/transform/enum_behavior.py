@@ -33,7 +33,7 @@ def validate_field_value(enum: type[Enum], field_name: str) -> type:
     return enum[key].value
 
 
-def get_field_value(enum: type[Enum], field_name: str) -> type:
+def get_field_type(enum: type[Enum], field_name: str) -> type:
     """
     Validates field existence using a whitelist check.
     Raises AttributeError immediately on failure (Fail-Fast).
