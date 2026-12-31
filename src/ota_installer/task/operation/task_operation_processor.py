@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 from enum import Enum, StrEnum, auto
 from functools import partial
-from typing import Self
+from typing import Never, Self
 
 from ...style import decorator
 from ...style.style_renderer import StyleRenderer
@@ -46,9 +46,13 @@ class TaskOperationProcessor:
     reminder: str = field(init=False)
     command_string: str = field(init=False)
 
+    @property
+    def task_validation(self) -> TaskOpsFieldValidater:
+        return TaskOpsFieldValidater(TaskOpsItemType)
+
     def set_item(self, field_name: str, value: object) -> Self:
         """Sets the value of a task field."""
-        expected_type: type = get_field_type(TaskOpsItemType, field_name)
+        expected_type: type = self.task_validation.get_field_type(field_name)
         if not is_expected_type(value, expected_type):
             raise TypeError(
                 f"Expected value of type {expected_type.__name__} for "
@@ -59,7 +63,7 @@ class TaskOperationProcessor:
 
     def get_item(self, field_name: str) -> object:
         """Retrieves the value of a task field."""
-        validate_field_value(TaskOpsItemType, field_name)
+        self.task_validation.validate_field_value(field_name)
         return getattr(self, field_name.lower(), None)
 
     def show_index_and_title(self) -> str:
@@ -108,36 +112,38 @@ class TaskOperationProcessor:
         self.execute_command_string()
 
 
+@dataclass(frozen=True, slots=True)
+class TaskOpsFieldValidater:
+    enum: type[Enum]
+
+    @property
+    def enum_member_names(self) -> list[str]:
+        return self.enum._member_names_
+
+    def get_field_type(self, field_name: str) -> type:
+        key: str = field_name.upper()
+        return (
+            self._raise_error(field_name) if not key else self.enum[key].value
+        )
+
+    def validate_field_value(self, field_name: str) -> type:
+        key: str = field_name.upper()
+
+        return (
+            self._raise_error(field_name)
+            if key not in self.enum_member_names
+            else self.enum[key].value
+        )
+
+    def _raise_error(self, field_name) -> Never:
+        raise AttributeError(
+            f"Invalid field: '{field_name}'. "
+            f"Allowed fields are: {', '.join(self.enum_member_names)}"
+        ) from None
+
+
 def is_expected_type(value: object, expected_type: type) -> bool:
     return isinstance(value, expected_type)
-
-
-def get_field_type(enum: type[Enum], field_name: str) -> type:
-    """
-    Validates field existence using a whitelist check.
-    Raises AttributeError immediately on failure (Fail-Fast).
-    """
-    if not (key := field_name.upper()):
-        raise AttributeError(
-            f"Invalid field: '{field_name}'. "
-            f"Allowed fields are: {', '.join(enum._member_names_)}"
-        ) from None
-    return enum[key].value
-
-
-def validate_field_value(enum: type[Enum], field_name: str) -> type:
-    """
-    Validates field existence using a whitelist check.
-    Raises AttributeError immediately on failure (Fail-Fast).
-    """
-    member_names = enum._member_names_
-    if (key := field_name.upper()) not in member_names:
-        raise AttributeError(
-            f"Invalid field: '{field_name}'. "
-            f"Allowed fields are: {', '.join(member_names)}"
-        ) from None
-
-    return enum[key].value
 
 
 def main() -> None:
