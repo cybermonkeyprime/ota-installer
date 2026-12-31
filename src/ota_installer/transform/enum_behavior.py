@@ -1,3 +1,4 @@
+from dataclasses import make_dataclass
 from enum import Enum
 
 
@@ -50,6 +51,15 @@ def enum_to_dict(enum: type[Enum]) -> dict:
     return {
         name.lower(): member.value for name, member in enum.__members__.items()
     }
+
+
+def build_base(
+    class_name: str, schema: type[Enum], default_value=type
+) -> type[object]:
+    fields: tuple[tuple[str, object, object], ...] = tuple(
+        (member.name.lower(), member.value, default_value) for member in schema
+    )
+    return make_dataclass(class_name, fields, slots=True)
 
 
 # Signed off by Brian Sanford on 20261226

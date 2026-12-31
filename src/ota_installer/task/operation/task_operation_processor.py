@@ -6,14 +6,29 @@ from typing import Never, Self
 
 from ...style import decorator
 from ...style.style_renderer import StyleRenderer
+from ...transform.enum_behavior import build_base
 from .shell_command_execution import ShellCommandExecutor
 from .task_operation_invocation import (
     DefaultIndent,
     Indents,
     Styles,
-    TaskOpsItemType,
 )
 from .task_operation_parser import TaskItemParser
+
+
+class TaskOpsItemType(Enum):
+    """Constants for task item types."""
+
+    INDEX = int
+    TITLE = str
+    DESCRIPTION = str
+    COMMENT = str
+    REMINDER = str
+    COMMAND_STRING = str
+
+    @property
+    def to_lower(self):
+        return self.name.lower()
 
 
 class TaskAspect(StrEnum):
@@ -37,14 +52,47 @@ TASK_INDENT = StyleRenderer(
 )
 
 
-@dataclass(slots=True)
-class TaskOperationProcessor:
-    index: int = field(init=False)
-    title: str = field(init=False)
-    description: str = field(init=False)
-    comment: str = field(init=False)
-    reminder: str = field(init=False)
-    command_string: str = field(init=False)
+@dataclass(frozen=True, slots=True)
+class TaskOpsFieldTypeValidater:
+    enum: type[Enum] = TaskOpsItemType
+
+    @property
+    def enum_member_names(self) -> list[str]:
+        return self.enum._member_names_
+
+    def get_field_type(self, field_name: str) -> type:
+        key: str = field_name.upper()
+        return (
+            self._raise_error(field_name) if not key else self.enum[key].value
+        )
+
+    def validate_field_value(self, field_name: str) -> type:
+        key: str = field_name.upper()
+
+        return (
+            self._raise_error(field_name)
+            if key not in self.enum_member_names
+            else self.enum[key].value
+        )
+
+    def _raise_error(self, field_name) -> Never:
+        raise AttributeError(
+            f"Invalid field: '{field_name}'. "
+            f"Allowed fields are: {', '.join(self.enum_member_names)}"
+        ) from None
+
+
+TaskOperationBase: type = build_base(
+    "TaskOperationBase", TaskOpsItemType, field(init=False)
+)
+
+
+@dataclass
+class TaskOperationProcessor[TaskOperationBase]:
+    def __post_init__(self) -> None:
+        for member in TaskOpsItemType:
+            value = 0 if member == TaskOpsItemType.INDEX else ""
+            object.__setattr__(self, member.name.lower(), value)
 
     @property
     def task_validation(self) -> TaskOpsFieldValidater:

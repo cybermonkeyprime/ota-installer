@@ -48,6 +48,10 @@ class TaskOpsItemType(Enum):
     REMINDER = str
     COMMAND_STRING = str
 
+    @property
+    def to_lower(self) -> str:
+        return self.name.lower()
+
 
 @dataclass
 class TaskOperationContainer:
