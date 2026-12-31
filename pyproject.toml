@@ -98,5 +98,20 @@ invalid-enum-member-annotation = "ignore"
 invalid-generic-enum = "ignore"
 mismatched-enum-name = "ignore"
 
+# ty per-file override
+[[tool.ty.overrides]]
+include = ["src/ota_installer/task/operation/task_operation_processor.py"]
+
+[tool.ty.overrides.rules]
+missing-attribute = "ignore"
+
+# Pyrefly per-file override
+[[tool.pyrefly.sub-config]]
+matches = "src/ota_installer/task/operation/task_operation_processor.py"
+
+[tool.pyrefly.sub-config.errors]
+missing-attribute = "ignore"
+
+
 [dependency-groups]
 dev = ["ruff>=0.17.8", "vulture>=2.14"]

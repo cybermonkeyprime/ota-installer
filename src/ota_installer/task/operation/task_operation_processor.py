@@ -1,4 +1,5 @@
 # src/ota_installer/tasks/operations/task_operation_processor.py
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum, StrEnum, auto
 from functools import partial
@@ -43,6 +44,15 @@ class TaskAspect(StrEnum):
             style=Styles[self.name],
             end="",
         )
+
+
+def indent_printer(member: str) -> partial:
+    return partial(
+        decorator.ColorizedIndentPrinter,
+        indent=Indents[member],
+        style=Styles[member],
+        end="",
+    )
 
 
 TASK_INDENT = StyleRenderer(
@@ -132,11 +142,11 @@ class TaskOperationProcessor[TaskOperationBase]:
 
     def show_comment(self) -> str:
         """Displays the comment of the task."""
-        return TaskItemParser(value=self.comment).show_aspect()
+        return TaskItemParser(value=self.comment).show_pane()
 
     def show_reminder(self) -> str:
         """Displays the reminder of the task."""
-        return TaskItemParser(value=self.reminder).show_aspect()
+        return TaskItemParser(value=self.reminder).show_pane()
 
     def execute_command_string(self) -> None:
         """Executes the command string associated with the task."""

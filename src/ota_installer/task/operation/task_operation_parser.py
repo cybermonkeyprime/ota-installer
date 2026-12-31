@@ -1,4 +1,5 @@
 # task/operation/task_operation_parser.py
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum, IntEnum, StrEnum
 
@@ -26,7 +27,7 @@ class TaskItemIndent(IntEnum):
     ASPECT = 2
 
 
-cip = decorator.ColorizedIndentPrinter(
+colorized_indent_printer = decorator.ColorizedIndentPrinter(
     indent=TaskItemIndent.ASPECT.value,
     begin="",
     end="",
@@ -41,13 +42,13 @@ class TaskItemParser:
     value: str
     constants: type[TaskItemAspect] = TaskItemAspect
 
-    def show_aspect(self) -> str:
-        """Display the aspect of the task item."""
+    def show_pane(self) -> str:
+        """Display the the task item pane."""
 
-        def func():
+        def func() -> str:
             return f"{self.value}"
 
-        decorated_func = cip(func)
+        decorated_func: Callable = colorized_indent_printer(func)
         return decorated_func()
 
     @decorator.ColorizedIndentPrinter(
